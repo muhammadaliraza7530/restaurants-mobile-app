@@ -169,7 +169,7 @@ const RESTAURANTS: Restaurant[] = [
       d('p1', 'Chicken Dum Biryani', 'Sealed and steamed on dum, served with raita and salad.', 480, '1563379091339-03b21ab4a4f8', { tag: 'Bestseller', spicy: true, rating: 4.8 }),
       d('p2', 'Beef Pulao', 'Yakhni pulao with tender beef and whole spices.', 560, '1596797038530-2c107229654b'),
       d('p3', 'Shami Kebab (4 pc)', 'Hand-pounded beef and chana dal, pan-fried.', 380, '1603360946369-dc9bb6258143'),
-      d('p4', 'Kheer Cup', 'Chilled rice pudding with pistachio.', 220, '1551024506-0bccd828d307', { veg: true }),
+      d('p4', 'Kheer Cup', 'Chilled rice pudding with pistachio.', 220, '1563805042-7684c019e1cb', { veg: true }),
     ],
   },
   {
@@ -1204,8 +1204,9 @@ const styles = StyleSheet.create({
   phone: { flex: 1, backgroundColor: C.bg, width: '100%' },
   phoneDesktop: {
     width: 412,
-    flex: 0,
+    flexGrow: 0,
     flexShrink: 0,
+    flexBasis: 'auto',
     borderRadius: 40,
     overflow: 'hidden',
     borderWidth: 1,
