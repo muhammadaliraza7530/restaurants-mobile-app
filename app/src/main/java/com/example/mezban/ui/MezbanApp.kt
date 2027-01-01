@@ -1,5 +1,8 @@
 package com.example.mezban.ui
 
+import android.content.Intent
+import android.net.Uri
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -45,6 +48,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -52,9 +56,14 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.mezban.data.MainTab
+import com.example.mezban.data.ProfileSection
 import com.example.mezban.ui.components.FloatingCartBar
 import com.example.mezban.ui.components.ToastBanner
+import com.example.mezban.ui.screens.AddressPickerSheet
 import com.example.mezban.ui.screens.BookingBottomSheet
+import com.example.mezban.ui.screens.EditProfileSheet
+import com.example.mezban.ui.screens.NotificationsSheet
+import com.example.mezban.ui.screens.ProfileSectionScreen
 import com.example.mezban.ui.screens.CartScreen
 import com.example.mezban.ui.screens.DetailScreen
 import com.example.mezban.ui.screens.ExploreScreen
@@ -84,6 +93,7 @@ fun MezbanApp(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val openRestaurant = state.openRestaurant
+    val context = LocalContext.current
 
     Box(
         modifier = Modifier
@@ -121,7 +131,7 @@ fun MezbanApp(
                             onPromoCodeChange = viewModel::updatePromoCode,
                             onApplyPromo = viewModel::applyPromoCode,
                             onRemovePromo = viewModel::removePromoCode,
-                            onChangeAddress = { viewModel.showToast("Address book coming with your account") },
+                            onChangeAddress = viewModel::openAddressPicker,
                             onSelectPayment = viewModel::selectPaymentMethod,
                             onPlaceOrder = viewModel::placeOrder,
                         )
@@ -131,17 +141,40 @@ fun MezbanApp(
                             isFavorite = state.favorites.contains(openRestaurant.id),
                             cart = state.cart,
                             onBack = viewModel::closeRestaurant,
-                            onShare = { viewModel.showToast("Link copied — share it with friends") },
+                            onShare = {
+                                val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                                    type = "text/plain"
+                                    putExtra(
+                                        Intent.EXTRA_TEXT,
+                                        "Check out ${openRestaurant.name} (${openRestaurant.cuisines}) in ${openRestaurant.area}, Lahore on Mezban — rated ${openRestaurant.rating}, delivery in ${openRestaurant.time}.",
+                                    )
+                                }
+                                context.startActivity(Intent.createChooser(shareIntent, "Share restaurant"))
+                            },
                             onToggleFavorite = { viewModel.toggleFavorite(openRestaurant.id) },
                             onBookTable = { viewModel.openReservationSheet(openRestaurant) },
                             onAddDish = { dish -> viewModel.addToCart(openRestaurant, dish) },
                             onUpdateQty = viewModel::updateQty,
                         )
 
+                        state.profileSection != null -> ProfileSectionScreen(
+                            state = state,
+                            section = state.profileSection!!,
+                            onBack = viewModel::closeProfileSection,
+                            onSelectAddress = viewModel::selectAddress,
+                            onAddAddress = viewModel::addAddress,
+                            onDeleteAddress = viewModel::deleteAddress,
+                            onSelectPayment = viewModel::selectSavedPayment,
+                            onAddPayment = viewModel::addSavedPayment,
+                            onDeletePayment = viewModel::deleteSavedPayment,
+                            onApplyOffer = viewModel::applyOffer,
+                            onCancelReservation = viewModel::cancelReservation,
+                        )
+
                         state.tab == MainTab.HOME -> HomeScreen(
                             state = state,
-                            onLocationClick = { viewModel.showToast("Delivering to Gulberg, Lahore") },
-                            onNotificationsClick = { viewModel.showToast("No new notifications") },
+                            onLocationClick = viewModel::openAddressPicker,
+                            onNotificationsClick = viewModel::openNotifications,
                             onAvatarClick = { viewModel.selectTab(MainTab.PROFILE) },
                             onSearchClick = { viewModel.selectTab(MainTab.EXPLORE) },
                             onCategorySelect = viewModel::selectCategory,
@@ -163,7 +196,11 @@ fun MezbanApp(
 
                         state.tab == MainTab.ORDERS -> OrdersScreen(
                             state = state,
-                            onCallRider = { viewModel.showToast("Calling rider… (demo)") },
+                            onCallRider = {
+                                context.startActivity(
+                                    Intent(Intent.ACTION_DIAL, Uri.parse("tel:+923001234567")),
+                                )
+                            },
                             onReorder = { past -> viewModel.addToCart(past.restaurant, past.restaurant.menu.first()) },
                         )
 
@@ -175,8 +212,12 @@ fun MezbanApp(
 
                         else -> ProfileScreen(
                             state = state,
-                            onEditProfile = { viewModel.showToast("Edit profile (demo)") },
-                            onRowClick = { label -> viewModel.showToast("$label (demo)") },
+                            onEditProfile = viewModel::openEditProfile,
+                            onRowClick = { label ->
+                                ProfileSection.entries
+                                    .firstOrNull { it.title == label }
+                                    ?.let(viewModel::openProfileSection)
+                            },
                             onNotificationsChange = viewModel::setNotificationsEnabled,
                         )
                     }
@@ -234,6 +275,32 @@ fun MezbanApp(
             onChangeGuests = viewModel::changeGuests,
             onDismiss = viewModel::closeReservationSheet,
             onConfirm = viewModel::confirmReservation,
+        )
+    }
+
+    if (state.showAddressPicker) {
+        AddressPickerSheet(
+            state = state,
+            onDismiss = viewModel::closeAddressPicker,
+            onSelectAddress = viewModel::selectAddress,
+            onAddAddress = viewModel::addAddress,
+        )
+    }
+
+    if (state.showNotifications) {
+        NotificationsSheet(
+            state = state,
+            onDismiss = viewModel::closeNotifications,
+            onMarkAllRead = viewModel::markAllNotificationsRead,
+            onMarkRead = viewModel::markNotificationRead,
+        )
+    }
+
+    if (state.showEditProfile) {
+        EditProfileSheet(
+            state = state,
+            onDismiss = viewModel::closeEditProfile,
+            onSave = viewModel::saveProfile,
         )
     }
 }

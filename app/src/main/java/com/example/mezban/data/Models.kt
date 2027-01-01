@@ -63,6 +63,44 @@ data class PastOrder(
     val whenLabel: String,
 )
 
+data class SavedAddress(
+    val id: String,
+    val label: String,
+    val line: String,
+    val area: String,
+)
+
+data class SavedPayment(
+    val id: String,
+    val label: String,
+    val detail: String,
+)
+
+data class Reservation(
+    val id: String,
+    val restaurantName: String,
+    val area: String,
+    val day: String,
+    val time: String,
+    val guests: Int,
+)
+
+data class AppNotification(
+    val id: String,
+    val title: String,
+    val body: String,
+    val timeLabel: String,
+    val read: Boolean = false,
+)
+
+enum class ProfileSection(val title: String) {
+    ADDRESSES("Saved addresses"),
+    PAYMENTS("Payment methods"),
+    OFFERS("Offers & vouchers"),
+    RESERVATIONS("My reservations"),
+    HELP("Help & support"),
+}
+
 enum class MainTab(val label: String) {
     HOME("Home"),
     EXPLORE("Explore"),

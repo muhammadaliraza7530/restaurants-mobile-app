@@ -106,7 +106,7 @@ fun HomeScreen(
                         )
                         Spacer(modifier = Modifier.width(3.dp))
                         Text(
-                            text = "Gulberg, Lahore",
+                            text = state.selectedAddress.area,
                             style = MaterialTheme.typography.titleMedium,
                         )
                         Spacer(modifier = Modifier.width(3.dp))
@@ -140,7 +140,7 @@ fun HomeScreen(
                             tint = MezbanColors.Ink,
                             modifier = Modifier.size(19.dp),
                         )
-                        Box(
+                        if (state.unreadNotifications > 0) Box(
                             modifier = Modifier
                                 .align(Alignment.TopEnd)
                                 .padding(top = 8.dp, end = 9.dp)
@@ -159,7 +159,7 @@ fun HomeScreen(
                         .testTag("home_avatar_button"),
                     contentAlignment = Alignment.Center,
                 ) {
-                    AvatarBadge(initials = "AR", size = 38.dp)
+                    AvatarBadge(initials = state.userInitials, size = 38.dp)
                 }
             }
         }
@@ -167,7 +167,7 @@ fun HomeScreen(
         item {
             Spacer(modifier = Modifier.height(20.dp))
             Text(
-                text = "Assalam-o-Alaikum, Ali",
+                text = "Assalam-o-Alaikum, ${state.firstName}",
                 style = MaterialTheme.typography.headlineMedium,
                 modifier = Modifier.padding(horizontal = 20.dp),
             )

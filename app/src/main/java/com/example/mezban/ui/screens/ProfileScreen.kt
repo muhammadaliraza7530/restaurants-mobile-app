@@ -63,11 +63,31 @@ fun ProfileScreen(
     modifier: Modifier = Modifier,
 ) {
     val rows = listOf(
-        ProfileMenuRow(Icons.Outlined.LocationOn, "Saved addresses", "Home · Office"),
-        ProfileMenuRow(Icons.Outlined.CreditCard, "Payment methods", "Cash · JazzCash"),
-        ProfileMenuRow(Icons.Outlined.LocalOffer, "Offers & vouchers", "MEZBAN10 active"),
-        ProfileMenuRow(Icons.Outlined.CalendarToday, "My reservations", "No upcoming bookings"),
-        ProfileMenuRow(Icons.Outlined.HelpOutline, "Help & support", "Chat with us anytime"),
+        ProfileMenuRow(
+            Icons.Outlined.LocationOn,
+            "Saved addresses",
+            state.addresses.joinToString(" · ") { it.label },
+        ),
+        ProfileMenuRow(
+            Icons.Outlined.CreditCard,
+            "Payment methods",
+            state.savedPayments.joinToString(" · ") { it.label },
+        ),
+        ProfileMenuRow(
+            Icons.Outlined.LocalOffer,
+            "Offers & vouchers",
+            if (state.promoApplied) "${state.promoCode} applied" else "MEZBAN10 available",
+        ),
+        ProfileMenuRow(
+            Icons.Outlined.CalendarToday,
+            "My reservations",
+            if (state.reservations.isEmpty()) {
+                "No upcoming bookings"
+            } else {
+                "${state.reservations.size} upcoming booking${if (state.reservations.size == 1) "" else "s"}"
+            },
+        ),
+        ProfileMenuRow(Icons.Outlined.HelpOutline, "Help & support", "FAQs, call and email"),
     )
 
     LazyColumn(
@@ -91,19 +111,19 @@ fun ProfileScreen(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    AvatarBadge(initials = "AR", size = 56.dp, fontSizeSp = 19f)
+                    AvatarBadge(initials = state.userInitials, size = 56.dp, fontSizeSp = 19f)
                     Spacer(modifier = Modifier.width(14.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "Ali Raza",
+                            text = state.userName,
                             style = MaterialTheme.typography.titleLarge.copy(fontSize = 18.sp),
                         )
                         Text(
-                            text = "ali.raza@example.com",
+                            text = state.userEmail,
                             style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.5.sp),
                         )
                         Text(
-                            text = "+92 300 1234567",
+                            text = state.userPhone,
                             style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.5.sp),
                         )
                     }
@@ -129,7 +149,7 @@ fun ProfileScreen(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    ProfileStat(value = "24", label = "Orders", modifier = Modifier.weight(1f))
+                    ProfileStat(value = (24 + if (state.activeOrder != null) 1 else 0).toString(), label = "Orders", modifier = Modifier.weight(1f))
                     Box(
                         modifier = Modifier
                             .width(1.dp)

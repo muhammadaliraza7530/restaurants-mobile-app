@@ -329,11 +329,11 @@ fun CartScreen(
                             }
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = "Home",
+                                    text = state.selectedAddress.label,
                                     style = MaterialTheme.typography.titleSmall.copy(fontSize = 14.5.sp),
                                 )
                                 Text(
-                                    text = "House 12, Street 4, Gulberg III, Lahore",
+                                    text = "${state.selectedAddress.line}, ${state.selectedAddress.area}",
                                     style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.5.sp),
                                 )
                             }
@@ -365,7 +365,9 @@ fun CartScreen(
                             style = MaterialTheme.typography.titleSmall,
                         )
                         Spacer(modifier = Modifier.height(6.dp))
-                        RestaurantRepository.paymentMethods.forEach { method ->
+                        (RestaurantRepository.paymentMethods + state.savedPayments.map { it.label })
+                            .distinct()
+                            .forEach { method ->
                             val selected = state.paymentMethod == method
                             val icon = when (method) {
                                 "Cash on delivery" -> Icons.Outlined.Payments
