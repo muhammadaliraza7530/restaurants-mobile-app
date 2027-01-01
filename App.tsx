@@ -285,7 +285,7 @@ export default function App() {
     Manrope_700Bold,
     Manrope_800ExtraBold,
   });
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const isDesktop = width > 960;
 
   const [tab, setTab] = useState<Tab>('home');
@@ -417,6 +417,7 @@ export default function App() {
 
   const RestaurantCard = ({ r, wide }: { r: Restaurant; wide?: boolean }) => (
     <Pressable
+      key={r.id}
       onPress={() => setOpenId(r.id)}
       style={[styles.restCard, wide && styles.restCardWide]}
     >
@@ -429,7 +430,7 @@ export default function App() {
           </View>
         ) : null}
         <View style={styles.heartOnImage}>
-          <Heart id={r.id} light />
+          {Heart({ id: r.id, light: true })}
         </View>
         <View style={styles.timeTag}>
           <Text style={styles.timeTagText}>{r.time}</Text>
@@ -438,7 +439,7 @@ export default function App() {
       <View style={styles.restBody}>
         <View style={styles.rowBetween}>
           <Text style={styles.restName} numberOfLines={1}>{r.name}</Text>
-          <Rating value={r.rating} reviews={r.reviews} />
+          {Rating({ value: r.rating, reviews: r.reviews })}
         </View>
         <Text style={styles.restMeta} numberOfLines={1}>
           {r.cuisines} · {r.area}
@@ -472,7 +473,7 @@ export default function App() {
   };
 
   const DishRow = ({ dish, restaurant }: { dish: Dish; restaurant: Restaurant }) => (
-    <View style={styles.dishRow}>
+    <View key={dish.id} style={styles.dishRow}>
       <View style={{ flex: 1, paddingRight: 12 }}>
         {dish.tag ? <Text style={styles.dishTag}>{dish.tag.toUpperCase()}</Text> : null}
         <View style={styles.rowCenter}>
@@ -490,7 +491,7 @@ export default function App() {
       <View style={styles.dishImageWrap}>
         <Image source={{ uri: dish.image }} style={styles.dishImage} />
         {cart[dish.id] ? (
-          <View style={styles.dishAction}><Stepper dishId={dish.id} /></View>
+          <View style={styles.dishAction}>{Stepper({ dishId: dish.id })}</View>
         ) : (
           <Pressable style={styles.addBtn} onPress={() => addToCart(restaurant, dish)}>
             <Text style={styles.addBtnText}>ADD</Text>
@@ -576,17 +577,17 @@ export default function App() {
         <Image source={{ uri: img('1504674900247-0877df9cc836', 500) }} style={styles.promoImage} />
       </View>
 
-      <SectionHead title="Popular near you" action="See all" onAction={() => setTab('explore')} />
+      {SectionHead({ title: 'Popular near you', action: 'See all', onAction: () => setTab('explore') })}
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 20, gap: 14 }}>
         {[...RESTAURANTS].sort((a, b) => b.rating - a.rating).slice(0, 4).map((r) => (
-          <RestaurantCard key={r.id} r={r} wide />
+          RestaurantCard({ r, wide: true })
         ))}
       </ScrollView>
 
-      <SectionHead title={category === 'All' ? 'All restaurants' : `${category} near you`} />
+      {SectionHead({ title: category === 'All' ? 'All restaurants' : `${category} near you` })}
       <View style={{ paddingHorizontal: 20, gap: 16 }}>
         {visibleRestaurants.map((r) => (
-          <RestaurantCard key={r.id} r={r} />
+          RestaurantCard({ r })
         ))}
         {visibleRestaurants.length === 0 ? (
           <Text style={styles.emptyText}>No restaurants in this category yet.</Text>
@@ -634,22 +635,22 @@ export default function App() {
 
       {searchResults.dishes.length > 0 ? (
         <>
-          <SectionHead title="Dishes" />
+          {SectionHead({ title: 'Dishes' })}
           <View style={styles.cardList}>
             {searchResults.dishes.map(({ dish, restaurant }) => (
               <View key={dish.id}>
                 <Text style={styles.dishFrom}>{restaurant.name} · {restaurant.area}</Text>
-                <DishRow dish={dish} restaurant={restaurant} />
+                {DishRow({ dish, restaurant })}
               </View>
             ))}
           </View>
         </>
       ) : null}
 
-      <SectionHead title={query ? 'Restaurants' : 'Recommended for you'} />
+      {SectionHead({ title: query ? 'Restaurants' : 'Recommended for you' })}
       <View style={{ paddingHorizontal: 20, gap: 16 }}>
         {searchResults.restaurants.map((r) => (
-          <RestaurantCard key={r.id} r={r} />
+          RestaurantCard({ r })
         ))}
         {searchResults.restaurants.length === 0 && searchResults.dishes.length === 0 ? (
           <View style={styles.emptyBox}>
@@ -674,7 +675,7 @@ export default function App() {
             <Pressable style={styles.detailIconBtn} onPress={() => showToast('Link copied — share it with friends')}>
               <Ionicons name="share-outline" size={18} color={C.ink} />
             </Pressable>
-            <View style={styles.detailIconBtn}><Heart id={r.id} /></View>
+            <View style={styles.detailIconBtn}>{Heart({ id: r.id })}</View>
           </View>
         </View>
       </View>
@@ -682,7 +683,7 @@ export default function App() {
       <View style={styles.detailCard}>
         <View style={styles.rowBetween}>
           <Text style={styles.detailName}>{r.name}</Text>
-          <Rating value={r.rating} reviews={r.reviews} />
+          {Rating({ value: r.rating, reviews: r.reviews })}
         </View>
         <Text style={styles.restMeta}>{r.cuisines}</Text>
         <Text style={styles.restMeta}>{r.area}, Lahore · {r.distance} away</Text>
@@ -717,11 +718,11 @@ export default function App() {
         </Pressable>
       </View>
 
-      <SectionHead title="Menu" />
+      {SectionHead({ title: 'Menu' })}
       <View style={styles.cardList}>
         {r.menu.map((dish, i) => (
           <View key={dish.id}>
-            <DishRow dish={dish} restaurant={r} />
+            {DishRow({ dish, restaurant: r })}
             {i < r.menu.length - 1 ? <View style={styles.dishDivider} /> : null}
           </View>
         ))}
@@ -761,7 +762,7 @@ export default function App() {
                     <Text style={styles.cartFrom}>{item.restaurant.name}</Text>
                     <Text style={styles.cartPrice}>{rs(item.dish.price * item.qty)}</Text>
                   </View>
-                  <Stepper dishId={item.dish.id} />
+                  {Stepper({ dishId: item.dish.id })}
                 </View>
                 {i < cartItems.length - 1 ? <View style={styles.dishDivider} /> : null}
               </View>
@@ -903,7 +904,7 @@ export default function App() {
         </View>
       ) : null}
 
-      <SectionHead title="Past orders" />
+      {SectionHead({ title: 'Past orders' })}
       <View style={{ paddingHorizontal: 20, gap: 12 }}>
         {[
           { r: RESTAURANTS[3], items: 'Chicken Dum Biryani × 2, Kheer Cup', total: 1180, when: 'Yesterday, 8:42 PM' },
@@ -941,7 +942,7 @@ export default function App() {
         <Text style={styles.screenSub}>Places you keep coming back to.</Text>
         <View style={{ paddingHorizontal: 20, gap: 16, marginTop: 18 }}>
           {favs.map((r) => (
-            <RestaurantCard key={r.id} r={r} />
+            RestaurantCard({ r })
           ))}
           {favs.length === 0 ? (
             <View style={styles.emptyBox}>
@@ -1039,23 +1040,23 @@ export default function App() {
   ];
 
   const phone = (
-    <View style={[styles.phone, isDesktop && styles.phoneDesktop]}>
+    <View style={[styles.phone, isDesktop && styles.phoneDesktop, isDesktop && { height: Math.min(880, height - 48) }]}>
       <ExpoStatusBar style="dark" />
       <View style={{ flex: 1 }}>
         {showCart ? (
-          <CartScreen />
+          CartScreen()
         ) : openRestaurant ? (
-          <DetailScreen {...openRestaurant} />
+          DetailScreen(openRestaurant)
         ) : tab === 'home' ? (
-          <HomeScreen />
+          HomeScreen()
         ) : tab === 'explore' ? (
-          <ExploreScreen />
+          ExploreScreen()
         ) : tab === 'orders' ? (
-          <OrdersScreen />
+          OrdersScreen()
         ) : tab === 'favorites' ? (
-          <FavoritesScreen />
+          FavoritesScreen()
         ) : (
-          <ProfileScreen />
+          ProfileScreen()
         )}
       </View>
 
@@ -1203,9 +1204,8 @@ const styles = StyleSheet.create({
   phone: { flex: 1, backgroundColor: C.bg, width: '100%' },
   phoneDesktop: {
     width: 412,
-    maxHeight: 880,
-    height: '94%',
     flex: 0,
+    flexShrink: 0,
     borderRadius: 40,
     overflow: 'hidden',
     borderWidth: 1,
@@ -1218,6 +1218,8 @@ const styles = StyleSheet.create({
   },
   desktopWrap: {
     flex: 1,
+    width: '100%',
+    height: '100%',
     backgroundColor: '#F1E9DB',
     flexDirection: 'row',
     alignItems: 'center',
