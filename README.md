@@ -1,43 +1,31 @@
-# Mezban — Restaurants Mobile App
+# Mezban — Restaurants Android App
 
-A professional restaurant discovery and food-ordering app built with **React Native (Expo + TypeScript)**.
-Runs on iOS, Android and the web from one codebase.
+A restaurant discovery and food-ordering Android application built with **Kotlin and Jetpack Compose (Material 3)**.
 
 ## Features
 
-- Home with location header, search, food categories and offers
-- 8 curated restaurants with ratings, delivery time, fees and full menus
-- Explore with live search (restaurants + dishes) and filters
-- Restaurant detail with menu, veg/spicy markers and **table booking**
-- Cart with quantity steppers, promo code (`MEZBAN10`), address and payment options
-- Checkout with bill breakdown and **live order tracking** timeline
-- Favourites, past orders with one-tap reorder, and a profile screen
-- Manrope typography, warm cream + deep green design system, real food photography
-- On desktop web it presents as a phone frame with a brand panel
+- Home feed with delivery location header, search bar, circular food categories, `MEZBAN10` promo banner, and popular restaurant carousel
+- 8 curated Lahore restaurants with ratings, review counts, delivery times, fees, minimum orders, offers, and full menus
+- Explore screen with live search across restaurants and dishes plus filter chips (`Free delivery`, `4.7+ rated`, `Under 30 min`, `Offers`)
+- Restaurant detail view with hero image, delivery stats, veg/spicy dish indicators, quantity steppers, and a **Book a table** bottom sheet
+- Cart & checkout flow with quantity steppers, `MEZBAN10` promo code (10% off up to Rs. 400), delivery address, payment method options, and bill breakdown
+- Live order tracking timeline with rider card plus past orders with one-tap reorder
+- Favourites list and Profile screen with user stats, account menu rows, and notifications toggle
+- Warm cream (`#FAF6F0`), deep forest green (`#17452F`), terracotta clay (`#C2512C`), and Manrope typography
 
-## Run locally
+## Project Structure
 
-```bash
-npm install
-npm start          # Expo dev server — scan the QR with Expo Go
-npm run web        # run in the browser
-npm run android    # Android emulator / device
-npm run ios        # iOS simulator (macOS)
-```
+- `app/src/main/java/com/example/mezban/data/` — Data models and restaurant repository
+- `app/src/main/java/com/example/mezban/ui/theme/` — Mezban colors, Manrope typography, and Material 3 theme
+- `app/src/main/java/com/example/mezban/ui/components/` — Reusable cards, dish rows, steppers, cart bar, and toast
+- `app/src/main/java/com/example/mezban/ui/screens/` — Home, Explore, Detail, Booking sheet, Cart, Orders, Favourites, and Profile screens
+- `app/src/main/java/com/example/mezban/ui/MezbanViewModel.kt` — App state and business logic (`StateFlow`)
+- `app/src/main/res/font/manrope.ttf` — Bundled Manrope font resource
 
-## Build for web (free hosting)
+## Build
 
 ```bash
-npm run export:web   # outputs static site to dist/
+./gradlew :app:assembleDebug
 ```
 
-Deploy `dist/` on Vercel/Netlify free tier. `vercel.json` is already configured.
-
-## Native builds
-
-```bash
-npx eas-cli build --platform android
-npx eas-cli build --platform ios
-```
-
-> Demo data: restaurant names, prices and checkout are sample content — no real orders or payments are processed.
+> Demo data: restaurant names, prices, reservations, and checkout are sample content — no real orders or payments are processed.
